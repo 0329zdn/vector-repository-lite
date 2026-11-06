@@ -1,0 +1,24 @@
+# 本地 LM Studio 测试配置
+#
+# 启动方式：
+#   mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio
+# 或在 IDE 的运行配置里激活 lmstudio profile。
+#
+# 前提：LM Studio 已经启动本地服务，默认监听 http://localhost:1234。
+# 注意：Spring AI 的 OpenAI 客户端会自动拼接 /v1/chat/completions、/v1/embeddings，
+# 所以 base-url 只写到主机和端口，不能带 /v1，否则会请求 /v1/v1/...
+spring:
+  ai:
+    openai:
+      base-url: ${LMSTUDIO_BASE_URL:http://localhost:1234}
+      # LM Studio 不校验密钥，这里只是占位
+      api-key: ${LMSTUDIO_API_KEY:lm-studio}
+
+      chat:
+        options:
+          # 20B MoE（约 3.6B 激活参数），本地演示时回答速度明显快于思考型的 Qwen3.5-9B
+          model: ${LMSTUDIO_CHAT_MODEL:openai/gpt-oss-20b}
+
+      embedding:
+        options:
+          model: ${LMSTUDIO_EMBEDDING_MODEL:text-embedding-qwen3-embedding-0.6b}

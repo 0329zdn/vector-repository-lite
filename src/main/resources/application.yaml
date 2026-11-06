@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: vector-repository
+  profiles:
+    include:
+      - api
+      - prompt
+      - log
+      - fileupload
+
+  datasource:
+    # SQLite 文件数据库。busy_timeout / WAL / 外键约束通过连接串参数在每个连接上生效
+    url: "${SQLITE_URL:jdbc:sqlite:./data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on}"
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite 同一时刻只允许一个写事务，连接池不宜过大
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+
+  sql:
+    init:
+      # SQLite 不属于 Spring Boot 认定的嵌入式数据库，必须显式使用 always
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: false
+
+  ai:
+    chat:
+      memory:
+        repository:
+          jdbc:
+            # 统一使用项目根目录下的 schema.sql 建表，关闭 Spring AI 自带的建表逻辑
+            initialize-schema: never
+
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+server:
+  port: 8080
+  shutdown: GRACEFUL

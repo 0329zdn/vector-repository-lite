@@ -107,7 +107,7 @@ export const DEFAULT_APP_CONFIG = {
       stopButton: '停止',
       stoppingButton: '停止中...',
       sendButton: '发送',
-      reasoningEmpty: '当前没有思考输出。若模型返回 reasoningContent, 这里会实时显示。',
+      reasoningEmpty: '当前没有思考输出。若模型返回 reasoningContent(DeepSeek 风格)或reasoning(OpenRouter 风格协议), 这里会实时显示。',
       pullEarlierHistory: '加载更多历史记录',
       loadingEarlierHistory: '正在加载更多历史记录...',
       noMoreHistory: '没有更多历史记录',

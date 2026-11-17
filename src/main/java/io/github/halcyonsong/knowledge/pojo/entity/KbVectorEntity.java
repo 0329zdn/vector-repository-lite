@@ -32,13 +32,13 @@ public class KbVectorEntity {
 
     private Integer slideNumber;
 
+    private String headingPath;
+
     private String content;
 
     private byte[] embedding;
 
     private Integer dimension;
-
-    private String metadataJson;
 
     private Long createTime;
 }

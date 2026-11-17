@@ -20,20 +20,20 @@ public interface KbVectorMapper extends BaseMapper<KbVectorEntity> {
     @Insert("""
             INSERT OR REPLACE INTO kb_vector (
                 id, knowledge_base_id, task_id, file_name, file_type,
-                chunk_index, page_number, slide_number, content, embedding,
-                dimension, metadata_json, create_time
+                chunk_index, page_number, slide_number, heading_path, content,
+                embedding, dimension, create_time
             ) VALUES (
                 #{id}, #{knowledgeBaseId}, #{taskId}, #{fileName}, #{fileType},
-                #{chunkIndex}, #{pageNumber}, #{slideNumber}, #{content}, #{embedding},
-                #{dimension}, #{metadataJson}, #{createTime}
+                #{chunkIndex}, #{pageNumber}, #{slideNumber}, #{headingPath}, #{content},
+                #{embedding}, #{dimension}, #{createTime}
             )
             """)
     int upsert(KbVectorEntity entity);
 
     @Select("""
             SELECT id, knowledge_base_id, task_id, file_name, file_type,
-                   chunk_index, page_number, slide_number, content, embedding,
-                   dimension, metadata_json, create_time
+                   chunk_index, page_number, slide_number, heading_path, content,
+                   embedding, dimension, create_time
             FROM kb_vector
             WHERE knowledge_base_id = #{knowledgeBaseId}
             """)
@@ -45,8 +45,8 @@ public interface KbVectorMapper extends BaseMapper<KbVectorEntity> {
 
     @Select("""
             SELECT id, knowledge_base_id, task_id, file_name, file_type,
-                   chunk_index, page_number, slide_number, content, embedding,
-                   dimension, metadata_json, create_time
+                   chunk_index, page_number, slide_number, heading_path, content,
+                   embedding, dimension, create_time
             FROM kb_vector
             """)
     @ResultMap("kbVectorResult")

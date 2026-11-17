@@ -34,10 +34,6 @@ public class KnowledgeBaseUploadTaskEntity {
 
     private Integer batchSize;
 
-    private Integer currentBatch;
-
-    private Integer totalBatches;
-
     private Long startTime;
 
     private Long finishTime;

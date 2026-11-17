@@ -64,18 +64,10 @@ public class ChatSummaryMergeSupport {
         ChatSummaryVO firstSummary = summaryList.get(0);
         ChatSummaryVO lastSummary = summaryList.get(summaryList.size() - 1);
 
-        int totalMessageCount = 0;
-        for (ChatSummaryVO summary : summaryList) {
-            if (summary != null && summary.getMessageCount() != null) {
-                totalMessageCount += summary.getMessageCount();
-            }
-        }
-
         return ChatSummaryVO.builder()
                 .content(mergedContent)
                 .startIndex(firstSummary.getStartIndex())
                 .endIndex(lastSummary.getEndIndex())
-                .messageCount(totalMessageCount)
                 .createTime(LocalDateTime.now())
                 .build();
     }

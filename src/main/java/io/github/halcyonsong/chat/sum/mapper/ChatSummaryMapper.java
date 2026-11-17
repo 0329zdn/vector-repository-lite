@@ -12,7 +12,7 @@ import java.util.List;
 public interface ChatSummaryMapper extends BaseMapper<ChatSummaryEntity> {
 
     @Select("""
-            SELECT id, session_id, content, start_index, end_index, message_count, create_time
+            SELECT id, session_id, content, start_index, end_index, create_time
             FROM chat_summary
             WHERE session_id = #{sessionId}
             ORDER BY id ASC

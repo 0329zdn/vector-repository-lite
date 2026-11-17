@@ -22,7 +22,6 @@ import org.springframework.util.StringUtils;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -280,7 +279,6 @@ public class KnowledgeBaseDocumentParserImpl implements KnowledgeBaseDocumentPar
         metadata.put(KnowledgeMetadataConstants.FILE_NAME, fileName);
         metadata.put(KnowledgeMetadataConstants.FILE_TYPE, fileType);
         metadata.put(KnowledgeMetadataConstants.CHUNK_INDEX, chunkIndex);
-        metadata.put(KnowledgeMetadataConstants.UPLOAD_TIME, LocalDateTime.now().toString());
 
         return metadata;
     }

@@ -121,7 +121,6 @@ public class ChatSummaryServiceImpl implements ChatSummaryService {
                 .content(summaryText)
                 .startIndex(compressedCursor)
                 .endIndex(fullHistory.size() - 1)
-                .messageCount(pendingHistory.size())
                 .createTime(LocalDateTime.now())
                 .build();
 
@@ -136,7 +135,7 @@ public class ChatSummaryServiceImpl implements ChatSummaryService {
                 sessionId,
                 summaryVO.getStartIndex(),
                 summaryVO.getEndIndex(),
-                summaryVO.getMessageCount());
+                summaryVO.getEndIndex() - summaryVO.getStartIndex() + 1);
 
         return Optional.of(summaryVO);
     }

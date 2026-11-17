@@ -26,7 +26,5 @@ public class ChatSummaryEntity {
 
     private Integer endIndex;
 
-    private Integer messageCount;
-
     private Long createTime;
 }

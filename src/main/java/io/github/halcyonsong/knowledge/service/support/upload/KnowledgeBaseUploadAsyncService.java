@@ -72,8 +72,6 @@ public class KnowledgeBaseUploadAsyncService {
                 task.setTotalChunks(totalChunks);
                 task.setProcessedChunks(0);
                 task.setBatchSize(BATCH_SIZE);
-                task.setCurrentBatch(0);
-                task.setTotalBatches(totalBatches);
             });
 
             for (int batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
@@ -89,7 +87,6 @@ public class KnowledgeBaseUploadAsyncService {
                 knowledgeBaseUploadTaskStore.updateTask(taskId, task -> {
                     task.setStatus("embedding");
                     task.setMessage("正在上传第 " + currentBatch + "/" + totalBatches + " 批");
-                    task.setCurrentBatch(currentBatch);
                     task.setProcessedChunks(processedChunks);
                 });
             }

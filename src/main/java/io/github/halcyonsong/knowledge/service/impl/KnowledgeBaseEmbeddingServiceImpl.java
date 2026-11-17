@@ -63,8 +63,6 @@ public class KnowledgeBaseEmbeddingServiceImpl implements KnowledgeBaseEmbedding
                     .totalChunks(0)
                     .processedChunks(0)
                     .batchSize(KnowledgeBaseUploadAsyncService.BATCH_SIZE)
-                    .currentBatch(0)
-                    .totalBatches(0)
                     .startTime(LocalDateTime.now())
                     .finishTime(null)
                     .build();

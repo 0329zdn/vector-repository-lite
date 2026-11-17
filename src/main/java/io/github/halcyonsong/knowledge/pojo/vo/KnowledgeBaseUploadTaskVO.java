@@ -29,9 +29,9 @@ public class KnowledgeBaseUploadTaskVO {
 
     // 当前批次大小
     private Integer batchSize;
-    // 当前批次
+    // 当前批次（由 processedChunks 与 batchSize 推算）
     private Integer currentBatch;
-    // 总批次数
+    // 总批次数（由 totalChunks 与 batchSize 推算）
     private Integer totalBatches;
 
     private LocalDateTime startTime;

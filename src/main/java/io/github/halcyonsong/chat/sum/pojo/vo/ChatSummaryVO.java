@@ -19,8 +19,6 @@ public class ChatSummaryVO {
     private Integer startIndex;
     // 本条摘要对应的历史结束索引（包含）
     private Integer endIndex;
-    // 本次压缩覆盖的消息数
-    private Integer messageCount;
     // 创建时间
     private LocalDateTime createTime;
 

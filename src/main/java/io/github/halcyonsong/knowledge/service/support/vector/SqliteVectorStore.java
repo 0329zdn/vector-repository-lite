@@ -1,7 +1,5 @@
 package io.github.halcyonsong.knowledge.service.support.vector;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.halcyonsong.knowledge.common.constants.KnowledgeMetadataConstants;
 import io.github.halcyonsong.knowledge.mapper.KbVectorMapper;
 import io.github.halcyonsong.knowledge.pojo.entity.KbVectorEntity;
@@ -42,8 +40,6 @@ import java.util.function.Predicate;
 public class SqliteVectorStore extends AbstractObservationVectorStore {
 
     private static final Logger log = LoggerFactory.getLogger(SqliteVectorStore.class);
-
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private static final String COLLECTION_NAME = "kb_vector";
 
@@ -251,28 +247,19 @@ public class SqliteVectorStore extends AbstractObservationVectorStore {
                 .chunkIndex(asInteger(metadata.get(KnowledgeMetadataConstants.CHUNK_INDEX)))
                 .pageNumber(asInteger(metadata.get(KnowledgeMetadataConstants.PAGE_NUMBER)))
                 .slideNumber(asInteger(metadata.get(KnowledgeMetadataConstants.SLIDE_NUMBER)))
+                .headingPath(asString(metadata.get(KnowledgeMetadataConstants.HEADING_PATH)))
                 .content(document.getText())
                 .embedding(toBytes(embedding))
                 .dimension(embedding.length)
-                .metadataJson(toJson(metadata))
                 .createTime(System.currentTimeMillis())
                 .build();
     }
 
+    /**
+     * 元数据全部由表列重建，不再依赖任何 JSON 快照。
+     */
     private Map<String, Object> toMetadata(KbVectorEntity entity) {
         Map<String, Object> metadata = new HashMap<>();
-        if (StringUtils.hasText(entity.getMetadataJson())) {
-            try {
-                metadata.putAll(OBJECT_MAPPER.readValue(
-                        entity.getMetadataJson(),
-                        new TypeReference<Map<String, Object>>() {
-                        }
-                ));
-            } catch (Exception exception) {
-                log.warn("parse metadata_json failed, id={}", entity.getId(), exception);
-            }
-        }
-
         putIfNotNull(metadata, KnowledgeMetadataConstants.KNOWLEDGE_BASE_ID, entity.getKnowledgeBaseId());
         putIfNotNull(metadata, KnowledgeMetadataConstants.TASK_ID, entity.getTaskId());
         putIfNotNull(metadata, KnowledgeMetadataConstants.FILE_NAME, entity.getFileName());
@@ -280,20 +267,13 @@ public class SqliteVectorStore extends AbstractObservationVectorStore {
         putIfNotNull(metadata, KnowledgeMetadataConstants.CHUNK_INDEX, entity.getChunkIndex());
         putIfNotNull(metadata, KnowledgeMetadataConstants.PAGE_NUMBER, entity.getPageNumber());
         putIfNotNull(metadata, KnowledgeMetadataConstants.SLIDE_NUMBER, entity.getSlideNumber());
+        putIfNotNull(metadata, KnowledgeMetadataConstants.HEADING_PATH, entity.getHeadingPath());
         return metadata;
     }
 
     private void putIfNotNull(Map<String, Object> metadata, String key, Object value) {
         if (value != null) {
             metadata.put(key, value);
-        }
-    }
-
-    private String toJson(Map<String, Object> metadata) {
-        try {
-            return OBJECT_MAPPER.writeValueAsString(metadata);
-        } catch (Exception exception) {
-            throw new IllegalStateException("文档元数据序列化失败", exception);
         }
     }
 

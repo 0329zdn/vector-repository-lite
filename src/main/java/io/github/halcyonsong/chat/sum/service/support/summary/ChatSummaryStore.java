@@ -97,9 +97,8 @@ public class ChatSummaryStore {
     }
 
     private ChatSummaryEntity toEntity(String sessionId, ChatSummaryVO summary) {
-        if (summary.getStartIndex() == null || summary.getEndIndex() == null
-                || summary.getMessageCount() == null) {
-            throw new IllegalArgumentException("摘要的 startIndex、endIndex、messageCount 不能为空");
+        if (summary.getStartIndex() == null || summary.getEndIndex() == null) {
+            throw new IllegalArgumentException("摘要的 startIndex、endIndex 不能为空");
         }
 
         return ChatSummaryEntity.builder()
@@ -107,7 +106,6 @@ public class ChatSummaryStore {
                 .content(summary.getContent())
                 .startIndex(summary.getStartIndex())
                 .endIndex(summary.getEndIndex())
-                .messageCount(summary.getMessageCount())
                 .createTime(toEpochMillis(summary.getCreateTime()))
                 .build();
     }
@@ -117,7 +115,6 @@ public class ChatSummaryStore {
                 .content(entity.getContent())
                 .startIndex(entity.getStartIndex())
                 .endIndex(entity.getEndIndex())
-                .messageCount(entity.getMessageCount())
                 .createTime(toLocalDateTime(entity.getCreateTime()))
                 .build();
     }

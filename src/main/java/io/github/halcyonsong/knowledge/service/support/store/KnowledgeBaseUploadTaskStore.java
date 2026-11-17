@@ -87,8 +87,6 @@ public class KnowledgeBaseUploadTaskStore {
                 .totalChunks(task.getTotalChunks())
                 .processedChunks(task.getProcessedChunks())
                 .batchSize(task.getBatchSize())
-                .currentBatch(task.getCurrentBatch())
-                .totalBatches(task.getTotalBatches())
                 .startTime(startTime)
                 .finishTime(toEpochMillis(task.getFinishTime()))
                 .expireAt(startTime == null ? null : startTime + TASK_TTL_MILLIS)
@@ -96,6 +94,7 @@ public class KnowledgeBaseUploadTaskStore {
     }
 
     private KnowledgeBaseUploadTaskVO toTaskVO(KnowledgeBaseUploadTaskEntity entity) {
+        Integer batchSize = entity.getBatchSize();
         return KnowledgeBaseUploadTaskVO.builder()
                 .taskId(entity.getTaskId())
                 .knowledgeBaseId(entity.getKnowledgeBaseId())
@@ -105,12 +104,20 @@ public class KnowledgeBaseUploadTaskStore {
                 .errorMessage(entity.getErrorMessage())
                 .totalChunks(entity.getTotalChunks())
                 .processedChunks(entity.getProcessedChunks())
-                .batchSize(entity.getBatchSize())
-                .currentBatch(entity.getCurrentBatch())
-                .totalBatches(entity.getTotalBatches())
+                .batchSize(batchSize)
+                .currentBatch(ceilDivide(entity.getProcessedChunks(), batchSize))
+                .totalBatches(ceilDivide(entity.getTotalChunks(), batchSize))
                 .startTime(toLocalDateTime(entity.getStartTime()))
                 .finishTime(toLocalDateTime(entity.getFinishTime()))
                 .build();
+    }
+
+    // a / b 向上取整，任一为空或 b 非正数时返回 null
+    private Integer ceilDivide(Integer value, Integer divisor) {
+        if (value == null || divisor == null || divisor <= 0) {
+            return null;
+        }
+        return (value + divisor - 1) / divisor;
     }
 
     private Long toEpochMillis(LocalDateTime time) {

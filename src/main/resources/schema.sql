@@ -44,7 +44,8 @@ CREATE INDEX IF NOT EXISTS idx_chat_history_session
 
 -- ------------------------------------------------------------
 -- 摘要表
--- start_index / end_index 为被压缩历史消息在会话中的下标（包含边界）
+-- start_index / end_index 为被压缩历史消息在会话中的下标（包含边界），
+-- 覆盖的消息条数可由 end_index - start_index + 1 推算，无需单独存储
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chat_summary
 (
@@ -53,11 +54,9 @@ CREATE TABLE IF NOT EXISTS chat_summary
     content       TEXT    NOT NULL,
     start_index   INTEGER NOT NULL,
     end_index     INTEGER NOT NULL,
-    message_count INTEGER NOT NULL,
     create_time   INTEGER NOT NULL,
     CHECK (start_index >= 0),
     CHECK (end_index >= start_index),
-    CHECK (message_count > 0),
     FOREIGN KEY (session_id) REFERENCES chat_session (session_id) ON DELETE CASCADE
 );
 
@@ -100,6 +99,8 @@ CREATE INDEX IF NOT EXISTS idx_knowledge_base_status_time
 -- ------------------------------------------------------------
 -- 知识库上传任务表
 -- expire_at 用于定时清理历史任务
+-- current_batch / total_batches 可由 processed_chunks / total_chunks
+-- 与 batch_size 推算（向上取整），不单独建列
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS kb_upload_task
 (
@@ -112,8 +113,6 @@ CREATE TABLE IF NOT EXISTS kb_upload_task
     total_chunks      INTEGER,
     processed_chunks  INTEGER,
     batch_size        INTEGER,
-    current_batch     INTEGER,
-    total_batches     INTEGER,
     start_time        INTEGER,
     finish_time       INTEGER,
     expire_at         INTEGER,
@@ -130,7 +129,7 @@ CREATE INDEX IF NOT EXISTS idx_kb_upload_task_expire
 -- ------------------------------------------------------------
 -- 向量表
 -- embedding 以 float32 小端字节序存入 BLOB；dimension 为向量维度
--- metadata_json 保存完整元数据（JSON），其余列是常用过滤字段的冗余
+-- metadata 中的业务字段全部落列存储，不再另存 JSON 快照
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS kb_vector
 (
@@ -142,10 +141,10 @@ CREATE TABLE IF NOT EXISTS kb_vector
     chunk_index       INTEGER,
     page_number       INTEGER,
     slide_number      INTEGER,
+    heading_path      TEXT,
     content           TEXT    NOT NULL,
     embedding         BLOB    NOT NULL,
     dimension         INTEGER NOT NULL,
-    metadata_json     TEXT,
     create_time       INTEGER NOT NULL,
     CHECK (dimension > 0),
     CHECK (length(embedding) = dimension * 4),

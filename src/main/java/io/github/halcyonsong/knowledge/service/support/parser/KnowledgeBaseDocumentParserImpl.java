@@ -3,6 +3,7 @@ package io.github.halcyonsong.knowledge.service.support.parser;
 import io.github.halcyonsong.common.enums.ResultCodeEnum;
 import io.github.halcyonsong.common.exception.BusinessException;
 import io.github.halcyonsong.knowledge.common.constants.KnowledgeMetadataConstants;
+import io.github.halcyonsong.knowledge.common.util.MarkdownChunkUtil;
 import io.github.halcyonsong.knowledge.common.util.TextChunkUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.Loader;
@@ -14,6 +15,7 @@ import org.apache.poi.sl.usermodel.SlideShow;
 import org.apache.poi.sl.usermodel.SlideShowFactory;
 import org.apache.poi.sl.usermodel.TextShape;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -22,9 +24,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -39,6 +43,7 @@ public class KnowledgeBaseDocumentParserImpl implements KnowledgeBaseDocumentPar
                                 String fileType) throws Exception {
         return switch (fileType) {
             case "txt" -> buildTxtDocuments(taskId, knowledgeBaseId, fileBytes, fileName, fileType);
+            case "md" -> buildMarkdownDocuments(taskId, knowledgeBaseId, fileBytes, fileName, fileType);
             case "pdf" -> buildPdfDocuments(taskId, knowledgeBaseId, fileBytes, fileName, fileType);
             case "ppt", "pptx" -> buildPowerPointDocuments(taskId, knowledgeBaseId, fileBytes, fileName, fileType);
             default -> throw new IllegalArgumentException("当前不支持的文件类型: " + fileType);
@@ -67,6 +72,69 @@ public class KnowledgeBaseDocumentParserImpl implements KnowledgeBaseDocumentPar
                     .build();
 
             documentList.add(document);
+        }
+
+        return documentList;
+    }
+
+    // 解析markdown文档：按标题结构切分，超长章节再按token二次切分
+    private List<Document> buildMarkdownDocuments(String taskId,
+                                                  String knowledgeBaseId,
+                                                  byte[] fileBytes,
+                                                  String fileName,
+                                                  String fileType) {
+        String content = new String(fileBytes, StandardCharsets.UTF_8);
+        List<MarkdownChunkUtil.MarkdownSection> sections = MarkdownChunkUtil.splitByHeadings(content);
+
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+                .withChunkSize(600)
+                .withMinChunkSizeChars(200)
+                .build();
+
+        // headingPath记录1~6级标题层级，用于拼接当前章节的标题路径
+        String[] headingPath = new String[6];
+        List<Document> documentList = new ArrayList<>();
+        int chunkIndex = 0;
+
+        for (MarkdownChunkUtil.MarkdownSection section : sections) {
+            if (section.headingLevel() > 0) {
+                headingPath[section.headingLevel() - 1] = section.headingTitle();
+                for (int i = section.headingLevel(); i < headingPath.length; i++) {
+                    headingPath[i] = null;
+                }
+            }
+
+            String headingPathText = Arrays.stream(headingPath)
+                    .filter(part -> part != null && !part.isBlank())
+                    .collect(Collectors.joining(" > "));
+
+            for (Document chunk : splitter.apply(List.of(new Document(section.text())))) {
+                Map<String, Object> metadata = mergeMetadata(
+                        null,
+                        taskId,
+                        knowledgeBaseId,
+                        fileName,
+                        fileType,
+                        chunkIndex
+                );
+                if (StringUtils.hasText(headingPathText)) {
+                    metadata.put(KnowledgeMetadataConstants.HEADING_PATH, headingPathText);
+                }
+
+                documentList.add(Document.builder()
+                        .text(chunk.getText())
+                        .metadata(metadata)
+                        .build());
+
+                chunkIndex++;
+            }
+        }
+
+        if (documentList.isEmpty()) {
+            throw new BusinessException(
+                    ResultCodeEnum.DOCUMENT_PARSE_ERROR.getCode(),
+                    "Markdown 文档未解析到可用文本内容，请检查文件是否为空"
+            );
         }
 
         return documentList;

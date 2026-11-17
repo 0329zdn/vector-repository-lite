@@ -14,6 +14,9 @@ public enum FileTypeEnum {
     // 文本文件
     TXT(".txt", "txt"),
 
+    // Markdown文档
+    MD(".md", "md"),
+
     // PDF文档
     PDF(".pdf", "pdf"),
 

@@ -11,7 +11,7 @@
 - 对话停止：支持前端手动停止，并区分首 token 前/后的中断处理
 - 历史摘要：按阈值压缩新增未压缩历史，正常完成后异步触发
 - 摘要再压缩：摘要条数达到阈值后，自动压缩较早摘要，控制摘要总量
-- 知识库上传：支持 `txt`、`pdf`、`ppt`、`pptx`
+- 知识库上传：支持 `txt`、`md`、`pdf`、`ppt`、`pptx`
 - RAG 检索：按 `knowledgeBaseId` 过滤检索，支持 `topK` 和 `similarityThreshold`
 - 向量存储：基于 SQLite，向量以 float32 BLOB 保存，检索时计算余弦相似度
 - 会话/历史存储：基于 SQLite + MyBatis-Plus
@@ -227,6 +227,7 @@ spring:
 当前支持：
 
 - `txt`
+- `md`（按 Markdown 标题层级切片，切片带标题路径前缀）
 - `pdf`
 - `ppt`
 - `pptx`

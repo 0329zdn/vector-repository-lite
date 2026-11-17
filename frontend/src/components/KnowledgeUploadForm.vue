@@ -78,7 +78,7 @@ function handleDrop(event: DragEvent): void {
       <input
         class="dropzone-input"
         type="file"
-        accept=".txt,.pdf,.ppt,.pptx,text/plain,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        accept=".txt,.md,.pdf,.ppt,.pptx,text/plain,text/markdown,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
         :disabled="isUploading"
         @change="emit('selectFile', $event)"
       />

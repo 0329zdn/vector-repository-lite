@@ -10,8 +10,8 @@ spring:
 
   datasource:
     # SQLite 文件数据库。busy_timeout / WAL / 外键约束通过连接串参数在每个连接上生效
-    url: "${SQLITE_URL:jdbc:sqlite:./data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on}"
-    driver-class-name: org.sqlite.JDBC
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver  # 改为 p6spy 驱动
+    url: "jdbc:p6spy:sqlite:./data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on"  # 前缀加 jdbc:p6spy:
     hikari:
       # SQLite 同一时刻只允许一个写事务，连接池不宜过大
       maximum-pool-size: 5

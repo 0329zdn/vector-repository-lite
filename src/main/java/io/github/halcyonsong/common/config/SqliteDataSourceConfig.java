@@ -15,17 +15,22 @@ import java.nio.file.Path;
 @Configuration
 public class SqliteDataSourceConfig {
 
+    private static final String JDBC_P6SPY_SQLITE_PREFIX = "jdbc:p6spy:sqlite:";
+
     private static final String JDBC_SQLITE_PREFIX = "jdbc:sqlite:";
 
     @Bean
     public static BeanFactoryPostProcessor sqliteDataDirectoryInitializer(Environment environment) {
         return beanFactory -> {
             String url = environment.getProperty("spring.datasource.url");
-            if (url == null || !url.startsWith(JDBC_SQLITE_PREFIX)) {
+            String path;
+            if (url != null && url.startsWith(JDBC_P6SPY_SQLITE_PREFIX)) {
+                path = url.substring(JDBC_P6SPY_SQLITE_PREFIX.length());
+            } else if (url != null && url.startsWith(JDBC_SQLITE_PREFIX)) {
+                path = url.substring(JDBC_SQLITE_PREFIX.length());
+            } else {
                 return;
             }
-
-            String path = url.substring(JDBC_SQLITE_PREFIX.length());
             int queryIndex = path.indexOf('?');
             if (queryIndex >= 0) {
                 path = path.substring(0, queryIndex);

@@ -14,6 +14,7 @@
 - 知识库上传：支持 `txt`、`md`、`pdf`、`ppt`、`pptx`
 - RAG 检索：按 `knowledgeBaseId` 过滤检索，支持 `topK` 和 `similarityThreshold`
 - 向量存储：基于 SQLite，向量以 float32 BLOB 保存，检索时计算余弦相似度
+- SQL 日志：通过 p6spy 在控制台输出带参数的完整 SQL
 - 会话/历史存储：基于 SQLite + MyBatis-Plus
 - 建表方式：启动时执行 `src/main/resources/schema.sql`，使用 `CREATE TABLE IF NOT EXISTS` 自动补齐缺失的表
 
@@ -25,6 +26,7 @@
 - OpenAI 兼容聊天模型
 - Ollama 本地 embedding 模型
 - SQLite + MyBatis-Plus
+- p6spy（控制台 SQL 日志输出）
 - Spring AI JDBC Chat Memory
 - Apache PDFBox
 - Apache POI
@@ -46,7 +48,8 @@ src/main/java/io/github/halcyonsong
 │  │  ├─ controller
 │  │  ├─ pojo
 │  │  └─ service
-│  └─ summary
+│  └─ sum
+│     ├─ mapper
 │     ├─ pojo
 │     └─ service
 ├─ common
@@ -70,19 +73,24 @@ src/main/java/io/github/halcyonsong
 - `src/main/resources/application-fileupload.yaml`
 - `src/main/resources/application-log.yaml`
 - `src/main/resources/application-prompt.yaml`
+- `src/main/resources/application-lmstudio.yaml`
+- `src/main/resources/spy.properties`
 - `src/main/resources/schema.sql`
 
 主要配置职责如下：
 
-- `application.yaml`：应用名、端口、profile 聚合、SQLite 数据源、MyBatis-Plus、SQL 初始化、优雅停机
-- `application-api.yaml`：聊天模型与 embedding 模型接入配置
+- `application.yaml`：应用名、端口、profile 聚合、SQLite 数据源（p6spy 驱动）、MyBatis-Plus、SQL 初始化、优雅停机
+- `application-api.yaml`：聊天模型与 embedding 模型接入配置（未纳入版本控制，需本地自行创建）
 - `application-fileupload.yaml`：文件上传大小限制
 - `application-log.yaml`：日志配置
 - `application-prompt.yaml`：聊天提示词、摘要提示词、摘要再压缩提示词
 - `application-lmstudio.yaml`：本地 LM Studio 测试配置（`lmstudio` profile）
+- `spy.properties`：p6spy 配置，把带参数的完整 SQL 输出到控制台
 - `schema.sql`：SQLite 建表脚本，启动时自动执行，已存在的表不会重复创建
 
-SQLite 数据文件默认位于项目根目录的 `data/vector-repository.db`，可通过环境变量 `SQLITE_URL` 覆盖连接串。
+SQLite 数据文件默认位于项目根目录的 `data/vector-repository.db`，连接串在 `application.yaml` 中固定配置为
+`jdbc:p6spy:sqlite:./data/vector-repository.db?...`。如果需要更换路径，直接修改该配置，并保留 `jdbc:p6spy:sqlite:` 前缀和
+`com.p6spy.engine.spy.P6SpyDriver` 驱动。
 
 ## 快速开始
 
@@ -103,7 +111,8 @@ SQLite 由 JDBC 驱动直接使用本地文件，不需要单独安装数据库�
 - `application-api.yaml`
 - `application-prompt.yaml`
 
-其中 `application-api.yaml` 建议只保留占位内容，通过环境变量或本地私有配置覆盖。
+其中 `application-api.yaml` 已被 `.gitignore` 忽略，克隆仓库后不会自动存在，需要按 `DEPLOYMENT.md` 的模板在
+`src/main/resources/` 下自行创建，并建议只保留占位内容，通过环境变量或本地私有配置覆盖。
 
 ### 3. 启动项目
 

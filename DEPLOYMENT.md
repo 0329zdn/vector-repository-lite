@@ -25,21 +25,30 @@ cd vector-repository
 
 ### SQLite
 
-SQLite 无需单独安装数据库服务，由 `sqlite-jdbc` 直接读写本地文件。默认连接串：
+SQLite 无需单独安装数据库服务，由 `sqlite-jdbc` 直接读写本地文件。默认通过 p6spy 驱动连接，便于在控制台查看完整 SQL：
 
 ```yaml
 spring:
   datasource:
-    url: "jdbc:sqlite:./data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on"
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
+    url: "jdbc:p6spy:sqlite:./data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on"
 ```
 
+p6spy 的输出格式由 `src/main/resources/spy.properties` 控制，默认把带参数的 SQL 打印到控制台。
+如果不需要 SQL 日志，可以把驱动改回 `org.sqlite.JDBC`，并去掉 URL 中的 `p6spy:` 前缀。
+
 项目启动时会自动创建 `data/` 目录，并执行 `src/main/resources/schema.sql`。
-脚本使用 `CREATE TABLE IF NOT EXISTS`，已存在的表不会被重复创建，缺失的表会自动补齐。
+脚本使用 `CREATE TABLE IF NOT EXISTS`，已存在的表不会被重复创建，缺失的表会自动补齐；
+但它不会修改已有表的列结构。如果从旧版本升级且表结构有变更（例如移除冗余列、`kb_vector` 新增 `heading_path`），
+需要删除旧数据库文件重新生成，或手动执行对应的迁移 SQL。
 
-如果希望把数据库放到其他位置，可以通过环境变量覆盖：
+如果希望把数据库放到其他位置，直接修改 `application.yaml` 中的 `spring.datasource.url`，
+保留 `jdbc:p6spy:sqlite:` 前缀即可，例如：
 
-```powershell
-$env:SQLITE_URL="jdbc:sqlite:D:/data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on"
+```yaml
+spring:
+  datasource:
+    url: "jdbc:p6spy:sqlite:D:/data/vector-repository.db?busy_timeout=5000&journal_mode=WAL&foreign_keys=on"
 ```
 
 ### 聊天模型 API

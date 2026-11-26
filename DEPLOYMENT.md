@@ -61,7 +61,7 @@ spring:
   ai:
     model:
       chat: openai
-      embedding: ollama
+      embedding: openai
 
     openai:
       # OpenAI 兼容服务地址，例如阿里云百炼、硅基流动、自建兼容网关等
@@ -74,9 +74,11 @@ spring:
           model: ${OPENAI_CHAT_MODEL:replace-with-your-chat-model}
 
       embedding:
+        # embedding 单独走硅基流动，地址和密钥与聊天服务不同
+        base-url: ${SILICONFLOW_BASE_URL:https://api.siliconflow.cn}
+        api-key: ${SILICONFLOW_API_KEY:replace-with-your-api-key}
         options:
-          # 如果你的 embedding 也走 OpenAI 兼容接口，可改为对应模型名
-          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-v4}
+          model: ${SILICONFLOW_EMBEDDING_MODEL:BAAI/bge-m3}
 
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
@@ -90,7 +92,9 @@ spring:
 $env:OPENAI_BASE_URL="https://your-openai-compatible-base-url"
 $env:OPENAI_API_KEY="your-api-key"
 $env:OPENAI_CHAT_MODEL="your-chat-model"
-$env:OPENAI_EMBEDDING_MODEL="text-embedding-v4"
+$env:SILICONFLOW_BASE_URL="https://api.siliconflow.cn"
+$env:SILICONFLOW_API_KEY="your-siliconflow-api-key"
+$env:SILICONFLOW_EMBEDDING_MODEL="BAAI/bge-m3"
 $env:OLLAMA_BASE_URL="http://127.0.0.1:11434"
 $env:OLLAMA_EMBEDDING_MODEL="qwen3-embedding:0.6b"
 ```
